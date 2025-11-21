@@ -1,0 +1,204 @@
+*******************************************************************************
+* HW 06: um
+* CS 40 Fall 2025
+* README
+******************************************************************************/
+Authors:
+---------------
+Carter Ng-Yu: cngyu01
+Flora Xu: cxu13
+
+
+Acknowledgments:
+---------------
+Thank you CS40 TAs
+
+
+Identifies what has been correctly implemented and what has not:
+-----------------------------------------------------------------
+Everything has been correctly implemented.
+
+
+Changes from our Design Doc:
+-----------------------------------------------------------------
+ After reading the feedback for our Design Doc, we decided that the instruction
+ functions in the instruction module should not all take a processedWord struct
+ with 3 registers and an opcode, because certain functions do not need access
+ to 3 registers, i.e. the input/output instructions only need access to one
+ register. We decided this because we wanted to improve the secret-keeping of
+ our design by only passing the instruction functions what they need.
+
+
+Architecture of your solutions:
+-----------------------------------------------------------------
+
+main:   The main file contains the main function that takes in the command line
+        arguments and call runUM from the um module to run on the input um file.
+
+um:     The um module contains abstractions for the UM registers and the UM
+        execution cycle/loop, and the functions to initialize the UM. It uses
+        the seg_mem module as the UM's segmented memory space, and execute by
+        calling instruction functions from the instruction module. It keeps the
+        initialization functions and struct processedWord private from other
+        modules.
+
+seg_mem:    The seg_mem module is an abstraction for the segmented memory of UM
+            that keeps all memory in segments, each storing a sequence of 32 bit
+            words. It provides functions for initialize and free a segmented
+            memory object, and helper functions for mapping, unmapping, storing,
+            and loading to a segmented memory object, which are used by the
+            instruction module. It keeps the actual structure of Segmem_p
+            private from other modules.
+
+instruction: The instruction module take care of all actual execution of the UM.
+            Each of the instruction functions takes in its required registers,
+            values, and other information as needed, and do corresponding
+            operation. The instruction functions are called in the um module and
+            some times calls helper functions from the seg_mem module if it
+            needs to interact with the segmented memory of the um. 
+
+Time to execute 50 million instructions + Explanation: 
+-----------------------------------------------------------------
+        We counted the number of instructions running sandmark.umz 
+        (2,113,497,560 instructions, ~2113.5 million), and we used the cputiming
+        interface tool to time the fetch-executionloop, which took 61.35 seconds
+        to complete all instructions from sandmark.umz.
+
+        (61.35 / 2113.5) * 50 = 1.45 seconds to run 50 million instructions.
+
+UM UNIT TESTS:
+--------------------------------
+---CONDITIONAL MOVE TESTS:---
+conditional_move_false.um: tests the false case of conditional move; output the
+                           destination register's value which should not change.
+conditional_move_true1.um: tests the true case of conditional move; condition,
+                           source, and destination registers are all different.
+conditional_move_true2.um: tests the true case of conditional move; source
+                           and destination register are the same.
+conditional_move_true3.um: tests the true case of conditional move; condition,
+                           and destination registers are the same.
+conditional_move_true4.um: tests the true case of conditional move; condition,
+                           and source registers are the same.
+conditional_move_true5.um: tests the true case of conditional move; condition,
+                           source, and destination registers are all the same.
+---SEGMENTED LOAD TESTS:---
+segStoreLoad_test_1.um: tests loading from the segment with three different
+                        registers passed into the instruction.
+segStoreLoad_test_2.um: tests loading from the segment with two same registers
+                        (offset and segment id) passed into the instruction.
+segStoreLoad_test_3.um: tests loading from the register with two same registers
+                        (destination and seg id) passed into the instruction.
+segStoreLoad_test_4.um: tests loading from the register with two same registers
+                        (destination and offset) passed into the instruction.
+segStoreLoad_test_5.um: tests loading from the register with three same
+                        registers passed into the instruction.
+
+---SEGMENTED STORE TESTS:---
+segStore_test_1.um: tests storing to the segment with three different registers
+                    passed in to the instruction.
+segStore_test_2.um: tests storing to the segmented memory with two same
+                    registers (for offset and value) passed in to the 
+                    instruction, storing to a newly mapped segment.
+segStore_test_3.um: tests storing to the segment with  different registers
+                    passed in to the instruction, storing to a newly mapped
+                    segment.
+segStore_test_4.um: tests storing to the segmented memory with two same
+                    registers (for segment id and value) passed in to the 
+                    instruction, storing to a newly mapped segment.
+segStore_test_5.um: tests storing to the segmented memory with three same
+                    registers passed in to the instruction, stored to seg 0.
+
+---ADDITION TESTS:---
+addition_test_1.um: tests addition with three different registers passed in.
+addition_test_2.um: tests addition with the two adding registers being the same.
+addition_test_3.um: tests addition with one of the adding registers being the
+                    same as the destination register.
+addition_test_4.um: tests addition with all three registers the same.
+addition_test_5.um: tests adding two numbers that overflows.
+
+---MULTIPLICATION TESTS:---
+multiplication_test_1.um: tests multiplication with three different registers
+                          passed in.
+multiplication_test_2.um: tests multiplication with the two multiplying register
+                          being the same.
+multiplication_test_3.um: tests multiplication with one of the multiplying
+                          registers being the same as the destination register.
+multiplication_test_4.um: tests multiplication with all three registers the
+                          same.
+multiplication_test_5.um: tests multiplication with overflow.
+
+---DIVISION TESTS:---
+division_test_1.um: tests division with three different registers.
+division_test_2.um: tests division with the two dividing registers the same.
+division_test_3.um: tests division with one dividing registers the same as the
+                    destination register.
+division_test_4.um: tests division with all three registers passed in the same.
+
+---BITWISE NAND TESTS:---
+bitwiseNAND-basic.um: Tests basic functionality of bitwiseNAND instruction. 
+                      Calls bitwiseNAND instruction on two registers with all 0s
+                      creating a register with all 1s. We then call bitwiseNAND
+                      on two registers with all 1s (created by previous call),
+                      creating a register with all 0s. Now we add 79 to this
+                      register and output it, checking for 'I', as ASCII for 'I'
+                      is 79 and if the register was correctly made into all 0s,
+                      it should only be 79.
+
+---HALT TESTS:---
+halt.um: Tests basic functionality of halt instruction by just calling halt.
+halt-verbose.um: Tests basic functionality of halt instruction by calling halt
+                 and outputting "Bad!" after the halt instruction, but this
+                 will only be outputted if the halt instruction fails.
+
+---MAP SEGMENT TESTS:---
+map_test_1.um: tsets mapping a segment of length 3.
+map_test_2.um: tests mapping a segment of length 0.
+map_test_3.um: tests mapping three segments of different length.
+
+---UNMAP SEGMENT TESTS:---
+mapUnmap_test_1.um: tests mapping and then unmapping a segment.
+mapUnmap_test_2.um: tests mapping a segment, unmap, and map another segment.
+
+---INPUT/OUTPUT TESTS:---
+input/output-abc.um: Tests basic functionality of input and output by inputting
+                     'a' 'b' 'c' into registers through the input instruction
+                     and checking that the output instruction correctly outputs
+                     'a' 'b' 'c'.
+input/output-123.um: Tests basic functionality of input and output by inputting
+                     '1' '2' '3' into registers through the input instruction
+                     and checking that the output instruction correctly outputs
+                     '1' '2' '3'.
+input/output-manyNums.um: Tests functionality of input and output by inputting
+                          "123 456 789 1000" and confirming output instruction
+                          correctly outputted spaces and number characters.
+
+---LOAD PROGRAM TESTS:---
+load_program_test1.um:  Tests loading segment 0 and set the program counter. If
+                        success, should skip a halt instruction and output "A".
+load_program_test2.um:  Tests loading a new segment and set the program counter
+                        to 0. If success, should skip a halt instruction and
+                        execute the instruction on the new segment, output "B".
+load_program_test3.um:  Tests loading a new segment and set the program counter
+                        to the middle of the new segment. If success, should
+                        skip a halt instruction and execute the instruction
+                        from the middle of the new segment and output "C".
+                        If output "A", mean program counter is not set right.
+
+---LOAD VALUE TESTS:---
+loadValue-nums.um: Tests basic load-value functionality by loading '65', '66',
+                   and '67' into registers and printing them out using output
+                   instruction. Confirms that the outputted values are the same
+                   values that were loaded into the registers. 
+                   (Output in ASCII is 'ABC')
+loadValue-maxNum.um: Tests load-value functionality with maxium value that can
+                     be represented with 25-bits. Stores '33554431' into a
+                     register and outputs it. To output it, we divide the max
+                     value by 459620 to make it into 73 or 'I', which is within 
+                     the outputtable range.
+
+
+Total Hours Spent:
+--------------------------------
+- 3 Hours spent analyzing the assignment
+- 3 Hours spent preparing our design
+- 15 Hours spent solving the problems after analysis
